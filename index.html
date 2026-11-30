@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=9c8b6810-6e26-48f2-996e-6d93bff20229
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>점과 사각형 · 2인전</title>
+<style>
+  :root{--bg:#f6f3ed;--ink:#17212b;--muted:#69737e;--p1:#e85d4a;--p2:#2667b1;--line:#d9d5cc;--card:#fffdf9}
+  *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 12% 2%,#fff 0,transparent 30%),var(--bg);font-family:ui-sans-serif,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--ink)}
+  .wrap{width:min(1020px,calc(100% - 32px));margin:0 auto;padding:38px 0 46px}
+  header{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:22px} h1{font-size:clamp(28px,5vw,46px);letter-spacing:-.075em;margin:0;font-weight:850} .subtitle{color:var(--muted);margin:8px 0 0;font-size:15px;line-height:1.55}.badge{border:1px solid #d9d4ca;border-radius:100px;padding:8px 12px;background:#fffaf2;font-size:13px;white-space:nowrap}
+  .game{display:grid;grid-template-columns:250px 1fr;gap:20px;align-items:start}.panel,.board-wrap{background:var(--card);border:1px solid #e2ddd3;border-radius:20px;box-shadow:0 12px 32px #5c46310b}.panel{padding:19px}.board-wrap{padding:20px;min-width:0}
+  .turn{border-radius:14px;padding:14px 15px;background:#f5f2ec;margin-bottom:16px;font-weight:750;font-size:16px}.turn span{display:inline-block;width:11px;height:11px;border-radius:100%;margin-right:8px;background:var(--p1)}
+  .score-title,.rule-title{font-size:12px;letter-spacing:.08em;font-weight:800;color:var(--muted);margin:20px 0 9px}.score-title{margin-top:0}.scores{display:grid;gap:8px}.score{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;border-radius:12px;background:#f7f5f0}.name{font-weight:720}.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:1px}.p1{background:var(--p1)}.p2{background:var(--p2)}.num{font-size:22px;font-weight:850}
+  label{font-size:14px;font-weight:700;display:block;margin:12px 0 7px}select,button{font:inherit;border-radius:11px;border:1px solid #d7d2c7;background:#fff;padding:10px 11px;width:100%;color:var(--ink)}button{margin-top:10px;background:var(--ink);color:white;border-color:var(--ink);font-weight:750;cursor:pointer;transition:.15s}button:hover{transform:translateY(-1px);filter:brightness(1.15)}.rules{font-size:13px;line-height:1.65;color:#56606a;margin:0;padding-left:18px}.rules li+li{margin-top:3px}
+  #board{display:block;width:min(100%,650px);height:auto;margin:auto;touch-action:manipulation;cursor:pointer}.message{text-align:center;font-size:14px;color:var(--muted);min-height:24px;margin:0 0 10px}.legend{text-align:center;font-size:12px;color:#7c827e;margin-top:13px}
+  dialog{border:0;border-radius:20px;padding:0;box-shadow:0 22px 70px #0004;width:min(390px,calc(100% - 30px));background:var(--card);color:var(--ink)}dialog::backdrop{background:#17212b88}.modal{padding:26px;text-align:center}.modal h2{margin:0 0 8px;font-size:27px;letter-spacing:-.05em}.modal p{color:var(--muted);margin:0 0 17px;line-height:1.55}
+  @media(max-width:720px){.wrap{width:min(100% - 22px,600px);padding-top:23px}header{align-items:start;flex-direction:column}.game{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.turn{grid-column:1/-1}.score-title{margin-top:0}.rule-title,.rules{display:none}.settings{grid-column:1/-1}.board-wrap{padding:12px}.subtitle{font-size:14px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header><div><h1>점과 사각형</h1><p class="subtitle">선을 하나씩 이어 사각형을 완성하세요. 완성하면 한 번 더 둘 수 있어요.</p></div><div class="badge">같은 화면에서 즐기는 2인전</div></header>
+<section class="game">
+<aside class="panel">
+ <div class="turn" id="turn"><span></span>빨강 플레이어의 차례</div>
+ <div><div class="score-title">SCORE</div><div class="scores"><div class="score"><span class="name"><i class="dot p1"></i>빨강</span><b class="num" id="s1">0</b></div><div class="score"><span class="name"><i class="dot p2"></i>파랑</span><b class="num" id="s2">0</b></div></div></div>
+ <div class="settings"><label for="size">판 크기</label><select id="size"><option value="3">3 × 3 사각형 · 빠른 게임</option><option value="4" selected>4 × 4 사각형 · 기본</option><option value="5">5 × 5 사각형 · 도전</option><option value="6">6 × 6 사각형 · 긴 게임</option></select><button id="restart">새 게임 시작</button></div>
+ <div class="rule-title">HOW TO PLAY</div><ol class="rules"><li>점 사이의 빈 선을 눌러 선을 그립니다.</li><li>사각형의 네 변을 완성하면 내 색으로 칠해집니다.</li><li>사각형을 만든 사람은 계속 플레이합니다.</li></ol>
+</aside>
+<div class="board-wrap"><p class="message" id="message">빈 선을 눌러 게임을 시작하세요.</p><canvas id="board" width="700" height="700" aria-label="점과 사각형 게임판"></canvas><div class="legend">선 가까이를 누르면 선택됩니다 · 빨강 vs 파랑</div></div>
+</section></main>
+<dialog id="result"><div class="modal"><h2 id="resultTitle">게임 종료!</h2><p id="resultText"></p><button id="again">다시 하기</button></div></dialog>
+<script>
+const canvas=document.querySelector('#board'),ctx=canvas.getContext('2d');
+const C={p1:'#e85d4a',p2:'#2667b1',ink:'#17212b',empty:'#dfdbd2'};let n=4,turn=0,h=[],v=[],boxes=[],ended=false;
+function init(){n=+document.querySelector('#size').value;h=Array.from({length:n+1},()=>Array(n).fill(-1));v=Array.from({length:n},()=>Array(n+1).fill(-1));boxes=Array.from({length:n},()=>Array(n).fill(-1));turn=0;ended=false;document.querySelector('#s1').textContent=0;document.querySelector('#s2').textContent=0;document.querySelector('#result').close();setText();draw()}
+function geom(){const pad=70,step=(700-pad*2)/n;return{pad,step}}
+function draw(){ctx.clearRect(0,0,700,700);const {pad,step}=geom();ctx.fillStyle='#fbfaf6';ctx.fillRect(0,0,700,700);
+ // 가로·세로 좌표(기본 4×4 판에서는 각각 1~5)
+ ctx.fillStyle='#69737e';ctx.font='700 20px ui-sans-serif, system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+ for(let i=0;i<=n;i++){ctx.fillText(i+1,pad+i*step,670);ctx.fillText(n+1-i,34,pad+i*step)}
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(boxes[r][c]>=0){ctx.fillStyle=boxes[r][c]===0?'#e85d4a26':'#2667b126';ctx.fillRect(pad+c*step+7,pad+r*step+7,step-14,step-14)}
+ ctx.lineCap='round';for(let r=0;r<=n;r++)for(let c=0;c<n;c++){ctx.strokeStyle=h[r][c]<0?C.empty:(h[r][c]===0?C.p1:C.p2);ctx.lineWidth=h[r][c]<0?7:10;ctx.beginPath();ctx.moveTo(pad+c*step,pad+r*step);ctx.lineTo(pad+(c+1)*step,pad+r*step);ctx.stroke()}
+ for(let r=0;r<n;r++)for(let c=0;c<=n;c++){ctx.strokeStyle=v[r][c]<0?C.empty:(v[r][c]===0?C.p1:C.p2);ctx.lineWidth=v[r][c]<0?7:10;ctx.beginPath();ctx.moveTo(pad+c*step,pad+r*step);ctx.lineTo(pad+c*step,pad+(r+1)*step);ctx.stroke()}
+ for(let r=0;r<=n;r++)for(let c=0;c<=n;c++){ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(pad+c*step,pad+r*step,8,0,Math.PI*2);ctx.fill()}}
+function setText(){const el=document.querySelector('#turn'),msg=document.querySelector('#message');if(ended)return;const name=turn===0?'빨강':'파랑';el.innerHTML=`<span style="background:${turn===0?C.p1:C.p2}"></span>${name} 플레이어의 차례`;msg.textContent=`${name} 플레이어: 빈 선 하나를 선택하세요.`}
+function complete(){let gain=0;for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(boxes[r][c]<0&&h[r][c]>=0&&h[r+1][c]>=0&&v[r][c]>=0&&v[r][c+1]>=0){boxes[r][c]=turn;gain++}return gain}
+function score(){let a=0,b=0;boxes.flat().forEach(x=>{if(x===0)a++;if(x===1)b++});document.querySelector('#s1').textContent=a;document.querySelector('#s2').textContent=b;return[a,b]}
+canvas.addEventListener('click',e=>{if(ended)return;const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)*700/rect.width,y=(e.clientY-rect.top)*700/rect.height,{pad,step}=geom();let best=null;
+ for(let r=0;r<=n;r++)for(let c=0;c<n;c++){if(h[r][c]>=0)continue;let d=Math.abs(y-(pad+r*step));if(x>=pad+c*step-18&&x<=pad+(c+1)*step+18&&d<18&&(!best||d<best.d))best={t:'h',r,c,d}}
+ for(let r=0;r<n;r++)for(let c=0;c<=n;c++){if(v[r][c]>=0)continue;let d=Math.abs(x-(pad+c*step));if(y>=pad+r*step-18&&y<=pad+(r+1)*step+18&&d<18&&(!best||d<best.d))best={t:'v',r,c,d}}
+ if(!best)return;if(best.t==='h')h[best.r][best.c]=turn;else v[best.r][best.c]=turn;const got=complete();const [a,b]=score();draw();if(a+b===n*n){ended=true;document.querySelector('#message').textContent='모든 사각형이 완성되었습니다.';document.querySelector('#resultTitle').textContent=a===b?'무승부!':`${a>b?'빨강':'파랑'} 플레이어 승리!`;document.querySelector('#resultText').textContent=`최종 점수 · 빨강 ${a} : ${b} 파랑`;document.querySelector('#result').showModal();return}if(!got)turn=1-turn;setText()});
+document.querySelector('#restart').onclick=init;document.querySelector('#size').onchange=init;document.querySelector('#again').onclick=init;init();
+</script></body></html>
